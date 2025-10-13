@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import React from 'react'
 
 interface PProps extends React.SVGProps<SVGSVGElement> {
@@ -31,7 +32,7 @@ export const P: React.FC<PProps> = ({
       data-asc="1"
       width={width}
       height={height}
-      className="logo-svg"
+      className={cn(className)}
       {...props}
     >
       <defs />
@@ -43,19 +44,3 @@ export const P: React.FC<PProps> = ({
     </svg>
   )
 }
-
-// Usage example:
-// import TextToSvgComponent from './TextToSvgComponent';
-//
-// function App() {
-//   return (
-//     <div>
-//       <TextToSvgComponent
-//         width="200"
-//         height="100"
-//         fill="#ff0000"
-//         className="my-svg"
-//       />
-//     </div>
-//   );
-// }

@@ -14,20 +14,20 @@ type ItemBiasProps = {
 export function ItemBias({ item }: ItemBiasProps) {
   return (
     <div className="flex items-center gap-x-1 flex-col">
-      <p className="text-xs/6 font-bold text-gray-700">Kleur:</p>
+      <p className="text-xs/6 font-bold text-foreground">Kleur:</p>
       <HoverCard openDelay={300}>
         <HoverCardTrigger asChild>
-          {item.analysis?.politicalTone.label === 'links' ? (
+          {item.analysis?.politicalBias.sentiment === 'links' ? (
             <Badge size="sm" variant="left">
-              {item.analysis?.politicalTone.label}
+              {item.analysis?.politicalBias.sentiment}
             </Badge>
-          ) : item.analysis?.politicalTone.label === 'rechts' ? (
+          ) : item.analysis?.politicalBias.sentiment === 'rechts' ? (
             <Badge size="sm" variant="right">
-              {item.analysis?.politicalTone.label}
+              {item.analysis?.politicalBias.sentiment}
             </Badge>
           ) : (
             <Badge size="sm" variant="neutral">
-              {item.analysis?.politicalTone.label}
+              {item.analysis?.politicalBias.sentiment}
             </Badge>
           )}
         </HoverCardTrigger>
@@ -40,17 +40,17 @@ export function ItemBias({ item }: ItemBiasProps) {
               <h4
                 className={cn(
                   'text-sm font-semibold',
-                  item.analysis?.politicalTone.label === 'links'
+                  item.analysis?.politicalBias.sentiment === 'links'
                     ? 'text-blue-500'
-                    : item.analysis?.politicalTone.label === 'rechts'
+                    : item.analysis?.politicalBias.sentiment === 'rechts'
                       ? 'text-red-500'
                       : 'text-gray-500',
                 )}
               >
-                {item.analysis?.politicalTone.label}
+                {item.analysis?.politicalBias.sentiment}
               </h4>
               <p className="text-sm">
-                {item.analysis?.politicalTone.explanation}
+                {item.analysis?.politicalBias.explanation}
               </p>
             </div>
           </div>

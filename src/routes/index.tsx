@@ -29,7 +29,7 @@ function App() {
           <h1 className="text-balance text-6xl font-semibold tracking-tight text-gray-900 sm:text-7xl dark:text-white font-serif">
             van Politiek
           </h1>
-          <p className="mt-2 text-pretty text-lg font-medium text-gray-500 sm:text-xl/8 dark:text-gray-400">
+          <p className="mt-2 text-pretty text-lg font-medium text-muted-foreground sm:text-xl/8">
             Houdt Nederlandse en Europese politiek aan het licht.
           </p>
         </div>

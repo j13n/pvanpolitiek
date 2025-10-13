@@ -38,23 +38,23 @@ function RouteComponent() {
           <section>
             <Card>
               <CardHeader>
-                {data.data.shareImageSrc && (
-                  <img
-                    src={data.data.shareImageSrc}
-                    alt={data.data.title}
-                    className="rounded-md mb-4"
-                  />
-                )}
-                <div className="flex items-center space-x-5">
+                <div className="flex items-center space-x-5 mb-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-gray-900">
+                    <h1 className="text-2xl font-bold text-foreground">
                       {data.data?.title}
                     </h1>
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-base font-medium text-muted-foreground">
                       {data.data?.description}
                     </p>
                   </div>
                 </div>
+                {data.data.shareImageSrc && (
+                  <img
+                    src={data.data.shareImageSrc}
+                    alt={data.data.title}
+                    className="rounded-md my-4"
+                  />
+                )}
               </CardHeader>
               <CardContent className="grid grid-cols-4 gap-y-6">
                 {data.data?.items.map((item) => {
@@ -75,7 +75,7 @@ function RouteComponent() {
                     <>
                       <p
                         key={`${item.id}-text`}
-                        className="prose col-span-3"
+                        className="prose dark:prose-invert col-span-3"
                         dangerouslySetInnerHTML={{ __html: item.text }}
                       />
                       <div
@@ -109,9 +109,12 @@ function RouteComponent() {
           <Card>
             <CardContent>
               <p>Gepubliceerd op {data.data?.publishedAt}</p>
-              <p>Algemene toon: {data.data?.analysis?.generalSummary.label}</p>
               <p>
-                Politieke toon: {data.data?.analysis?.politicalSummary.label}
+                Algemene toon: {data.data?.analysis?.generalSummary.sentiment}
+              </p>
+              <p>
+                Politieke vooringenomenheid:{' '}
+                {data.data?.analysis?.politicalBiasSummary.sentiment}
               </p>
               {data.data && <ArticleSentiment nosArticleData={data.data} />}
             </CardContent>

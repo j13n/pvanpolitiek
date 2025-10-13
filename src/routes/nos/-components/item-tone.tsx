@@ -14,20 +14,20 @@ type ItemToneProps = {
 export function ItemTone({ item }: ItemToneProps) {
   return (
     <div className="flex items-center gap-x-1 flex-col">
-      <p className="text-xs/6 font-bold text-gray-700">Toon:</p>
+      <p className="text-xs/6 font-bold text-forejground">Toon:</p>
       <HoverCard openDelay={300}>
         <HoverCardTrigger asChild>
-          {item.analysis?.generalSentiment.label === 'positief' ? (
+          {item.analysis?.generalSentiment.sentiment === 'positief' ? (
             <Badge size="sm" variant="positive">
-              {item.analysis?.generalSentiment.label}
+              {item.analysis?.generalSentiment.sentiment}
             </Badge>
-          ) : item.analysis?.generalSentiment.label === 'negatief' ? (
+          ) : item.analysis?.generalSentiment.sentiment === 'negatief' ? (
             <Badge size="sm" variant="negative">
-              {item.analysis?.generalSentiment.label}
+              {item.analysis?.generalSentiment.sentiment}
             </Badge>
           ) : (
             <Badge size="sm" variant="neutral">
-              {item.analysis?.generalSentiment.label}
+              {item.analysis?.generalSentiment.sentiment}
             </Badge>
           )}
         </HoverCardTrigger>
@@ -40,14 +40,14 @@ export function ItemTone({ item }: ItemToneProps) {
               <h4
                 className={cn(
                   'text-sm font-semibold',
-                  item.analysis?.generalSentiment.label === 'positief'
+                  item.analysis?.generalSentiment.sentiment === 'positief'
                     ? 'text-green-500'
-                    : item.analysis?.generalSentiment.label === 'negatief'
+                    : item.analysis?.generalSentiment.sentiment === 'negatief'
                       ? 'text-red-500'
                       : 'text-gray-500',
                 )}
               >
-                {item.analysis?.generalSentiment.label}
+                {item.analysis?.generalSentiment.sentiment}
               </h4>
               <p className="text-sm">
                 {item.analysis?.generalSentiment.explanation}

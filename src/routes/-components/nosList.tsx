@@ -51,7 +51,7 @@ export function NosList({ articles }: { articles: GetNosArticleList }) {
             className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5 sm:flex-nowrap"
           >
             <div>
-              <p className="text-sm/6 font-semibold text-gray-900 dark:text-white">
+              <p className="text-sm/6 font-semibold text-foreground">
                 <Link
                   to={`/nos/$articleId`}
                   params={{ articleId: article._id }}
@@ -60,12 +60,12 @@ export function NosList({ articles }: { articles: GetNosArticleList }) {
                   {article.data.title}
                 </Link>
               </p>
-              <div className="mt-1 flex items-center gap-x-2 text-xs/5 text-gray-700">
+              <div className="mt-1 flex items-center gap-x-2 text-xs/5 text-muted-foreground">
                 <div className="flex items-center gap-x-1">
                   {article.data.categories?.map((category) => {
                     return (
                       <p
-                        className="rounded-lg px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ring-gray-700/60"
+                        className="rounded-lg px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ring-muted-foreground/60"
                         key={category.name}
                       >
                         {category.label}
@@ -120,7 +120,7 @@ export function NosList({ articles }: { articles: GetNosArticleList }) {
               <div className="flex space-x-0.5">
                 <dt className="sr-only">Analyse</dt>
                 <div className="flex items-center gap-x-1 flex-col">
-                  <p className="text-xs/6 font-bold text-gray-700">Toon:</p>
+                  <p className="text-xs/6 font-bold ">Toon:</p>
                   {article.data.analysis?.generalSummary.label ===
                   'positief' ? (
                     <Badge size="sm" variant="positive">
@@ -138,7 +138,7 @@ export function NosList({ articles }: { articles: GetNosArticleList }) {
                   )}
                 </div>
                 <div className="flex items-center gap-x-1 flex-col">
-                  <p className="text-xs/6 font-bold text-gray-700">Kleur:</p>
+                  <p className="text-xs/6 font-bold ">Kleur:</p>
                   {article.data.analysis?.politicalSummary.label === 'links' ? (
                     <Badge size="sm" variant="left">
                       {article.data.analysis?.politicalSummary.label}

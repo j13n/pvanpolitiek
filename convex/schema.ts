@@ -47,21 +47,33 @@ export default defineSchema({
         analysis: v.optional(
           v.object({
             generalSentiment: v.object({
-              label: v.string(),
               score: v.number(),
+              sentiment: v.union(
+                v.literal('positief'),
+                v.literal('negatief'),
+                v.literal('neutraal'),
+              ),
               explanation: v.string(),
             }),
             targetedSentiment: v.record(
               v.string(),
               v.object({
-                label: v.string(),
                 score: v.number(),
+                sentiment: v.union(
+                  v.literal('positief'),
+                  v.literal('negatief'),
+                  v.literal('neutraal'),
+                ),
                 explanation: v.string(),
               }),
             ),
-            politicalTone: v.object({
-              label: v.string(),
+            politicalBias: v.object({
               score: v.number(),
+              sentiment: v.union(
+                v.literal('links'),
+                v.literal('rechts'),
+                v.literal('neutraal'),
+              ),
               explanation: v.string(),
             }),
           }),
@@ -82,21 +94,32 @@ export default defineSchema({
     analysis: v.optional(
       v.object({
         generalSummary: v.object({
-          label: v.string(),
           averageScore: v.number(),
+          sentiment: v.union(
+            v.literal('positief'),
+            v.literal('negatief'),
+            v.literal('neutraal'),
+          ),
           explanation: v.string(),
         }),
         targetedSummary: v.record(
           v.string(),
           v.object({
-            keyword: v.string(),
-            label: v.string(),
             averageScore: v.number(),
+            sentiment: v.union(
+              v.literal('positief'),
+              v.literal('negatief'),
+              v.literal('neutraal'),
+            ),
             explanation: v.string(),
           }),
         ),
-        politicalSummary: v.object({
-          label: v.string(),
+        politicalBiasSummary: v.object({
+          sentiment: v.union(
+            v.literal('links'),
+            v.literal('rechts'),
+            v.literal('neutraal'),
+          ),
           averageScore: v.number(),
           explanation: v.string(),
         }),

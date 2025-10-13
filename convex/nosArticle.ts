@@ -1,4 +1,4 @@
-import { generateObject, NoObjectGeneratedError } from 'ai'
+import { generateObject } from 'ai'
 import { v } from 'convex/values'
 import z from 'zod'
 import { internal } from './_generated/api'
@@ -68,71 +68,81 @@ export const get = query({
 // Analyze article
 const analyzeArticleSchema = z.object({
   generalSummary: z.object({
-    label: z
-      .enum(['positief', 'negatief', 'neutraal'])
-      .describe('Algemene toon van het artikel'),
     averageScore: z
       .number()
+      .min(-1)
+      .max(1)
       .describe(
         'Gemiddelde sentiment-score van het hele artikel, tussen -1 (zeer negatief) en +1 (zeer positief)',
       ),
+    sentiment: z
+      .enum(['positief', 'negatief', 'neutraal'])
+      .describe('Algemene sentiment van het artikel'),
+
     explanation: z
       .string()
       .describe(
-        'Korte beschrijving (1–2 zinnen) waarom deze toon is toegekend',
+        'Korte beschrijving (1–2 zinnen) waarom deze sentiment is toegekend',
       ),
   }),
   targetedSummary: z
     .record(
-      z.string(),
+      z.string().describe('Het sleutelwoord waarop sentiment is gemeten'),
       z.object({
-        keyword: z
-          .string()
-          .describe(
-            'Het onderwerp of sleutelwoord waarop sentiment is gemeten',
-          ),
-        label: z
-          .enum(['positief', 'negatief', 'neutraal'])
-          .describe('Samengevat sentiment richting dit onderwerp'),
         averageScore: z
           .number()
+          .min(-1)
+          .max(1)
           .describe(
-            'Gemiddelde sentiment-score voor dit onderwerp, tussen -1 en +1',
+            'Gemiddelde sentiment-score voor dit sleutelwoord, tussen -1 en +1',
           ),
+        sentiment: z
+          .enum(['positief', 'negatief', 'neutraal'])
+          .describe('Samengevat sentiment richting dit sleutelwoord'),
+
         explanation: z
           .string()
           .describe(
-            'Korte beschrijving (1–2 zinnen) waarom dit sentiment is toegekend',
+            'Korte beschrijving (1–2 zinnen) waarom dit sentiment richting dit sleutelwoord is toegekend',
           ),
       }),
     )
-    .describe('Overzicht van gericht sentiment per onderwerp/sleutelwoord'),
-  politicalSummary: z.object({
+    .describe('Overzicht van gericht sentiment per sleutelwoord'),
+  politicalBiasSummary: z.object({
     averageScore: z
       .number()
-      .describe('Gemiddelde politieke score tussen -1 (links) en +1 (rechts)'),
-    label: z
+      .min(-1)
+      .max(1)
+      .describe(
+        'Gemiddelde politieke vooringenomenheid tussen -1 (links) en +1 (rechts)',
+      ),
+    sentiment: z
       .enum(['links', 'rechts', 'neutraal'])
-      .describe('Overheersende politieke toon van het artikel'),
+      .describe('Overheersende politieke vooringenomenheid van het artikel'),
     explanation: z
       .string()
-      .describe('Korte beschrijving waarom deze politieke toon is toegekend'),
+      .describe(
+        'Korte beschrijving (1–2 zinnen) waarom deze politieke vooringenomenheid is toegekend',
+      ),
   }),
 })
 
 export const analyzeTextItemSchema = z.object({
   generalSentiment: z
     .object({
-      label: z
-        .enum(['positief', 'negatief', 'neutraal'])
-        .describe(
-          'Algemene toon van deze paragraaf: positief, negatief of neutraal.',
-        ),
       score: z
         .number()
+        .min(-1)
+        .max(1)
         .describe(
           'Numerieke score tussen -1 (zeer negatief) en +1 (zeer positief) die de sterkte van het sentiment weergeeft.',
         ),
+      sentiment: z
+        .enum(['positief', 'negatief', 'neutraal'])
+        .describe(
+          'Algemene sentiment van deze paragraaf: positief, negatief of neutraal.',
+        ),
+
       explanation: z
         .string()
         .describe(
@@ -145,47 +155,52 @@ export const analyzeTextItemSchema = z.object({
     .record(
       z.string(),
       z.object({
-        label: z
-          .enum(['positief', 'negatief', 'neutraal'])
-          .describe(
-            "Sentiment richting dit specifieke onderwerp of sleutelwoord. Als het onderwerp niet voorkomt, gebruik 'neutraal'.",
-          ),
         score: z
           .number()
+          .min(-1)
+          .max(1)
           .describe(
-            'Numerieke score tussen -1 (zeer negatief) en +1 (zeer positief). Als het onderwerp niet voorkomt, gebruik 0.',
+            'Numerieke score tussen -1 (zeer negatief) en +1 (zeer positief). Als het sleutelwoord niet voorkomt, gebruik 0.',
           ),
+        sentiment: z
+          .enum(['positief', 'negatief', 'neutraal'])
+          .describe(
+            "Sentiment richting dit specifieke sleutelwoord. Als het sleutelwoord niet voorkomt, gebruik 'neutraal'.",
+          ),
+
         explanation: z
           .string()
           .describe(
-            'Korte uitleg (1–2 zinnen) waarom dit sentiment is toegekend.',
+            'Korte uitleg (1–2 zinnen) waarom dit sentiment richting dit sleutelwoord is toegekend.',
           ),
       }),
     )
     .describe(
-      'Sentimentanalyse per onderwerp of sleutelwoord dat in de paragraaf voorkomt (of neutraal als het niet voorkomt).',
+      'Sentimentanalyse per sleutelwoord dat in de paragraaf voorkomt (of neutraal als het niet voorkomt).',
     ),
 
-  politicalTone: z
+  politicalBias: z
     .object({
-      label: z
-        .enum(['links', 'rechts', 'neutraal'])
-        .describe(
-          'Politieke richting of invalshoek van de paragraaf: links, rechts of neutraal.',
-        ),
       score: z
         .number()
+        .min(-1)
+        .max(1)
         .describe(
           'Numerieke waarde tussen -1 (duidelijk links) en +1 (duidelijk rechts).',
+        ),
+      sentiment: z
+        .enum(['links', 'rechts', 'neutraal'])
+        .describe(
+          'Politieke vooringenomenheid van de paragraaf: links, rechts of neutraal.',
         ),
       explanation: z
         .string()
         .describe(
-          'Korte uitleg (1–2 zinnen) waarom deze politieke toon is toegekend.',
+          'Korte uitleg (1–2 zinnen) waarom deze politieke vooringenomenheid richting deze paragraaf is toegekend.',
         ),
     })
     .describe(
-      'Analyse van de politieke richting of ideologische toon van de paragraaf.',
+      'Analyse van de politieke of ideologische vooringenomenheid richting deze paragraaf.',
     ),
 })
 
@@ -244,10 +259,10 @@ async function analyzeTextItem(item: TextItem, keywords: string[]) {
   const prompt = `
     Analyseer de onderstaande tekst op drie niveaus:
 
-    **Algemene toon** - positief, negatief of neutraal, met een score tussen -1 en +1.
-    **Gericht sentiment** - bepaal voor elk van deze onderwerpen het sentiment (positief, negatief, neutraal, score tussen -1 en +1). Als een sleutelwoord niet voorkomt in de tekst, geef dan 'neutraal' en score 0.:
+    **Algemene sentiment** - negatief, neutraal of positief, met een score tussen -1 en +1.
+    **Gericht sentiment** - bepaal voor elk van deze sleutelwoorden het sentiment (negatief, neutraal of positief, score tussen -1 en +1). Als een sleutelwoord niet voorkomt in de tekst, geef dan 'neutraal' en score 0.:
 ${keywords.map((k) => `- ${k}`).join('\n')}
-    **Politieke lading** - geef aan of de tekst politiek gezien overwegend links, rechts of neutraal is.
+    **Politieke vooringenomenheid** - geef aan of de tekst politiek gezien overwegend links, rechts of neutraal is, met een score tussen -1 en +1. Score gebaseerd op de Nederlandse politieke context, waarbij -1 extreem links en +1 extreem rechts vertegenwoordigt.
 
     Tekst:
     ${item.text}
@@ -274,46 +289,68 @@ export const saveArticleDataAnalysis = internalMutation({
         analysis: v.optional(
           v.object({
             generalSentiment: v.object({
-              label: v.string(),
               score: v.number(),
+              sentiment: v.union(
+                v.literal('positief'),
+                v.literal('negatief'),
+                v.literal('neutraal'),
+              ),
               explanation: v.string(),
             }),
             targetedSentiment: v.record(
               v.string(),
               v.object({
-                label: v.string(),
                 score: v.number(),
+                sentiment: v.union(
+                  v.literal('positief'),
+                  v.literal('negatief'),
+                  v.literal('neutraal'),
+                ),
                 explanation: v.string(),
               }),
             ),
-            politicalTone: v.object({
-              label: v.string(),
+            politicalBias: v.object({
               score: v.number(),
+              sentiment: v.union(
+                v.literal('links'),
+                v.literal('rechts'),
+                v.literal('neutraal'),
+              ),
               explanation: v.string(),
             }),
           }),
         ),
       }),
     ),
-
     analysis: v.object({
       generalSummary: v.object({
-        label: v.string(),
+        sentiment: v.union(
+          v.literal('positief'),
+          v.literal('negatief'),
+          v.literal('neutraal'),
+        ),
         averageScore: v.number(),
         explanation: v.string(),
       }),
       targetedSummary: v.record(
         v.string(),
         v.object({
-          keyword: v.string(),
-          label: v.string(),
+          sentiment: v.union(
+            v.literal('positief'),
+            v.literal('negatief'),
+            v.literal('neutraal'),
+          ),
           averageScore: v.number(),
           explanation: v.string(),
         }),
       ),
-      politicalSummary: v.object({
-        label: v.string(),
+      politicalBiasSummary: v.object({
         averageScore: v.number(),
+        sentiment: v.union(
+          v.literal('links'),
+          v.literal('rechts'),
+          v.literal('neutraal'),
+        ),
         explanation: v.string(),
       }),
     }),
@@ -371,73 +408,36 @@ export const analyzeArticles = internalAction({
       }
 
       const prompt = `
-Je bent een sentimentanalist. Analyseer de paragraaf-analyses hieronder en maak een samenvatting voor het hele artikel.
+        Analyseer de uitkomsten van de paragraaf-analyses en maak een samenvatting voor het hele artikel.
 
-BELANGRIJKE VEREISTEN:
-1. Voor targetedSummary: gebruik "keyword" (niet "name"), "averageScore" (niet "score"), "label", en "explanation"
-2. Bereken het gemiddelde van scores uit de paragrafen
-3. Kies het meest voorkomende label
+        **Algemene sentiment** - negatief, neutraal of positief, met een score tussen -1 en +1.
+        **Gericht sentiment** - bepaal voor elk van deze sleutelwoorden het sentiment (negatief, neutraal of positief, score tussen -1 en +1). Als een sleutelwoord niet voorkomt in de tekst, geef dan 'neutraal' en score 0.:
+        ${article.data.keywords.map((k) => `- ${k}`).join('\n')}
+        **Politieke vooringenomenheid** - geef aan of de tekst politiek gezien overwegend links, rechts of neutraal is, met een score tussen -1 en +1. Score gebaseerd op de Nederlandse politieke context, waarbij -1 extreem links en +1 extreem rechts vertegenwoordigt.
 
-VERWACHTE OUTPUT STRUCTUUR (let op veldnamen!):
-{
-  "generalSummary": {
-    "label": "positief" | "negatief" | "neutraal",
-    "averageScore": <gemiddelde van generalSentiment.score>,
-    "explanation": "..."
-  },
-  "targetedSummary": {
-    "${article.data.keywords[0]}": {
-      "keyword": "${article.data.keywords[0]}",
-      "label": "positief" | "negatief" | "neutraal",
-      "averageScore": <gemiddelde score voor dit keyword>,
-      "explanation": "..."
-    }
-    // ... voor elk keyword: ${article.data.keywords.join(', ')}
-  },
-  "politicalSummary": {
-    "label": "links" | "rechts" | "neutraal",
-    "averageScore": <gemiddelde van politicalTone.score>,
-    "explanation": "..."
-  }
-}
+        Paragraaf analyses:
+        ${JSON.stringify(
+          itemsWithAnalysis
+            .filter((item) => item.analysis)
+            .map((item) => item.analysis),
+          null,
+          2,
+        )}
+        `.trim()
 
-PARAGRAAF ANALYSES:
-${JSON.stringify(
-  itemsWithAnalysis
-    .filter((item) => item.analysis)
-    .map((item) => item.analysis),
-  null,
-  2,
-)}
-`.trim()
+      const { object: analysis } = await generateObject({
+        model: openaiClient('gpt-4.1'),
+        schema: analyzeArticleSchema,
+        prompt,
+      })
 
-      console.log('Analyze full article prompt', prompt)
-
-      try {
-        const { object: analysis } = await generateObject({
-          model: openaiClient('gpt-4.1'),
-          schema: analyzeArticleSchema,
-          prompt,
-        })
-
-        // save the analysis to the database
-        await ctx.runMutation(internal.nosArticle.saveArticleDataAnalysis, {
-          articleId: article._id,
-          articleDataId: article.data._id,
-          items: itemsWithAnalysis,
-          analysis,
-        })
-      } catch (error) {
-        if (NoObjectGeneratedError.isInstance(error)) {
-          console.log('NoObjectGeneratedError')
-          console.log('Cause:', error.cause)
-          console.log('Text:', error.text)
-          console.log('Response:', error.response)
-          console.log('Usage:', error.usage)
-          console.log('Finish Reason:', error.finishReason)
-        }
-        console.error('Error analyzing article', error)
-      }
+      // save the analysis to the database
+      await ctx.runMutation(internal.nosArticle.saveArticleDataAnalysis, {
+        articleId: article._id,
+        articleDataId: article.data._id,
+        items: itemsWithAnalysis,
+        analysis,
+      })
     }
 
     return 'ok'
