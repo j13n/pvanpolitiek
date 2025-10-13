@@ -173,7 +173,8 @@ export const saveNosArticle = internalMutation({
     description: v.string(),
     items: v.array(
       v.object({
-        type: v.string(),
+        id: v.string(),
+        type: v.union(v.literal('text'), v.literal('title')),
         text: v.string(),
       }),
     ),
@@ -278,16 +279,18 @@ export const parseNos = internalAction({
                   // item is now guaranteed to be TextItem or TitleItem
                   if (item.type === 'text') {
                     return {
-                      type: item.type,
+                      id: item.id,
+                      type: item.type as 'text',
                       text: item.text,
                     }
                   } else {
                     return {
-                      type: item.type,
+                      id: item.id,
+                      type: item.type as 'title',
                       text: item.title,
                     }
                   }
-                }) as { type: string; text: string }[],
+                }),
               publishedAt: article.publishedAt,
               modifiedAt: article.modifiedAt,
               categories: article.categories,

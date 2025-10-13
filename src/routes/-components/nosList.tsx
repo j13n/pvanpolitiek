@@ -1,7 +1,7 @@
+import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { GetNosArticleList } from '@/lib/types'
 import { Link } from '@tanstack/react-router'
-import { api } from 'convex/_generated/api'
-import { useQuery } from 'convex/react'
 import { format } from 'date-fns'
 import { nl } from 'date-fns/locale'
 import { CalendarDaysIcon } from 'lucide-react'
@@ -41,8 +41,7 @@ const categoryColors = {
   },
 } as const
 
-export function NosList() {
-  const articles = useQuery(api.nosArticle.list)
+export function NosList({ articles }: { articles: GetNosArticleList }) {
   return (
     <ul role="list" className="divide-y divide-gray-100 dark:divide-white/5">
       {articles ? (
@@ -73,6 +72,7 @@ export function NosList() {
                       </p>
                     )
                   })}
+
                   {/* {article.categories.map((category) => {
                     const categoryKey =
                       category.name in categoryColors
@@ -117,17 +117,43 @@ export function NosList() {
               </div>
             </div>
             <dl className="flex w-full flex-none justify-between gap-x-8 sm:w-auto">
-              <div className="flex -space-x-0.5">
-                <dt className="sr-only">Commenters</dt>
-                {/* {article.commenters.map((commenter) => (
-                    <dd key={commenter.id}>
-                      <img
-                        alt={commenter.name}
-                        src={commenter.imageUrl}
-                        className="size-6 rounded-full bg-gray-50 outline outline-2 outline-white dark:bg-gray-800 dark:outline-gray-900"
-                      />
-                    </dd>
-                  ))} */}
+              <div className="flex space-x-0.5">
+                <dt className="sr-only">Analyse</dt>
+                <div className="flex items-center gap-x-1 flex-col">
+                  <p className="text-xs/6 font-bold text-gray-700">Toon:</p>
+                  {article.data.analysis?.generalSummary.label ===
+                  'positief' ? (
+                    <Badge size="sm" variant="positive">
+                      {article.data.analysis?.generalSummary.label}
+                    </Badge>
+                  ) : article.data.analysis?.generalSummary.label ===
+                    'negatief' ? (
+                    <Badge size="sm" variant="negative">
+                      {article.data.analysis?.generalSummary.label}
+                    </Badge>
+                  ) : (
+                    <Badge size="sm" variant="neutral">
+                      {article.data.analysis?.generalSummary.label}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-x-1 flex-col">
+                  <p className="text-xs/6 font-bold text-gray-700">Kleur:</p>
+                  {article.data.analysis?.politicalSummary.label === 'links' ? (
+                    <Badge size="sm" variant="left">
+                      {article.data.analysis?.politicalSummary.label}
+                    </Badge>
+                  ) : article.data.analysis?.politicalSummary.label ===
+                    'rechts' ? (
+                    <Badge size="sm" variant="right">
+                      {article.data.analysis?.politicalSummary.label}
+                    </Badge>
+                  ) : (
+                    <Badge size="sm" variant="neutral">
+                      {article.data.analysis?.politicalSummary.label}
+                    </Badge>
+                  )}
+                </div>
               </div>
               <div className="flex w-16 gap-x-2.5">
                 <dt>

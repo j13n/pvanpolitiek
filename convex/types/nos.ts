@@ -46,7 +46,7 @@ type TitleItem = {
   title: string
 }
 
-type TextItem = {
+export type TextItem = {
   id: string
   type: 'text'
   text: string

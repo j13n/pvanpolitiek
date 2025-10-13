@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { P } from '@/components/custom/p'
+import { convexQuery } from '@convex-dev/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { api } from 'convex/_generated/api'
 import { BgEffect1 } from './-components/bg-effect1'
 import { BgEffect2 } from './-components/bg-effect2'
 import { NosList } from './-components/nosList'
@@ -8,9 +11,15 @@ import { VoteResultList } from './-components/voteResultList'
 
 export const Route = createFileRoute('/')({
   component: App,
+  loader: async (opts) => {
+    await opts.context.queryClient.ensureQueryData(
+      convexQuery(api.nosArticle.list, {}),
+    )
+  },
 })
 
 function App() {
+  const { data } = useSuspenseQuery(convexQuery(api.nosArticle.list, {}))
   return (
     <div className="max-w-7xl mx-auto py-10 lg:py-12">
       <div className="relative isolate  space-y-10 lg:space-y-12">
@@ -28,7 +37,7 @@ function App() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           <VoteResultList />
           {/* Nos table */}
-          <NosList />
+          <NosList articles={data} />
         </div>
 
         {/* Background effects */}

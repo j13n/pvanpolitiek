@@ -6,14 +6,17 @@ export default defineSchema({
     url: v.string(),
     fetchedAt: v.string(),
     status: v.union(
+      v.literal('analyzed'), // Full article data analyzed
       v.literal('stored'), // Full article data stored
       v.literal('skipped'), // Checked but not nieuws
       v.literal('error'), // Failed to parse
     ),
     skipReason: v.optional(v.string()),
+    analyzedAt: v.optional(v.string()),
   })
     .index('url', ['url'])
-    .index('status', ['status']),
+    .index('status', ['status'])
+    .index('status_and_analyzedAt', ['status', 'analyzedAt']),
 
   nosArticleData: defineTable({
     id: v.number(),
@@ -38,8 +41,31 @@ export default defineSchema({
     description: v.string(),
     items: v.array(
       v.object({
-        type: v.string(),
+        id: v.string(),
+        type: v.union(v.literal('text'), v.literal('title')),
         text: v.string(),
+        analysis: v.optional(
+          v.object({
+            generalSentiment: v.object({
+              label: v.string(),
+              score: v.number(),
+              explanation: v.string(),
+            }),
+            targetedSentiment: v.record(
+              v.string(),
+              v.object({
+                label: v.string(),
+                score: v.number(),
+                explanation: v.string(),
+              }),
+            ),
+            politicalTone: v.object({
+              label: v.string(),
+              score: v.number(),
+              explanation: v.string(),
+            }),
+          }),
+        ),
       }),
     ),
     publishedAt: v.string(),
@@ -52,15 +78,30 @@ export default defineSchema({
       }),
     ),
 
-    // Relationships
-    nosArticleId: v.id('nosArticle'),
-  }).index('nosArticleId', ['nosArticleId']),
-
-  nosChecks: defineTable({
-    checkDescription: v.string(),
-    checkResult: v.string(),
-    checkReasoning: v.string(),
-    checkedAt: v.string(),
+    // Analysis
+    analysis: v.optional(
+      v.object({
+        generalSummary: v.object({
+          label: v.string(),
+          averageScore: v.number(),
+          explanation: v.string(),
+        }),
+        targetedSummary: v.record(
+          v.string(),
+          v.object({
+            keyword: v.string(),
+            label: v.string(),
+            averageScore: v.number(),
+            explanation: v.string(),
+          }),
+        ),
+        politicalSummary: v.object({
+          label: v.string(),
+          averageScore: v.number(),
+          explanation: v.string(),
+        }),
+      }),
+    ),
 
     // Relationships
     nosArticleId: v.id('nosArticle'),

@@ -13,7 +13,7 @@ import type {
   FilterApi,
   FunctionReference,
 } from "convex/server";
-import type * as checks from "../checks.js";
+import type * as lib_openai from "../lib/openai.js";
 import type * as nosArticle from "../nosArticle.js";
 import type * as parseNos from "../parseNos.js";
 import type * as types_nos from "../types/nos.js";
@@ -27,7 +27,7 @@ import type * as types_nos from "../types/nos.js";
  * ```
  */
 declare const fullApi: ApiFromModules<{
-  checks: typeof checks;
+  "lib/openai": typeof lib_openai;
   nosArticle: typeof nosArticle;
   parseNos: typeof parseNos;
   "types/nos": typeof types_nos;
